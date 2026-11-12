@@ -108,7 +108,26 @@ public class Config {
         throw new Exception("invalid boolean for " + keyName + ": " + val);
     }
 
-    
 
+    private static void validateIpv4(String ip, String keyName) throws Exception {
+        String[] parts = ip.split("\\.");
+        
+        
+        if (parts.length != 4) {
+            throw new Exception("invalid IPv4 address for " + keyName + ": " + ip);
+        }
+        
+        
+        for (String p : parts) {
+            try {
+                int octet = Integer.parseInt(p);
+                if (octet < 0 || octet > 255) {
+                    throw new Exception("octet out of range in " + keyName + ": " + ip);
+                }
+            } catch (NumberFormatException e) {
+                throw new Exception("invalid IPv4 address for " + keyName + ": " + ip);
+            }
+        }
+    }
 
 }
