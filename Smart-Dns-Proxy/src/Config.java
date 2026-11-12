@@ -1,3 +1,9 @@
+import java.io.BufferedReader;
+import java.io.FileReader;
+import java.io.IOException;
+import java.util.HashMap;
+import java.util.Map;
+
 public class Config {
     private String upstreamIp;
     private int upstreamPort;
@@ -84,6 +90,27 @@ public class Config {
 
     public static Config loadFromFile(String filePath) throws Exception {
         Config config = new Config();
+        Map<String, String> map = new HashMap<>();
+
+        try (BufferedReader reader = new BufferedReader(new FileReader(filePath))) {
+                String line;
+            while ((line = reader.readLine()) != null) {
+                line = line.trim();
+                    if (line.isEmpty() || line.startsWith("#")) {
+                        continue;
+                    }
+                int eqIndex = line.indexOf('=');
+                    if (eqIndex == -1) {
+                        throw new Exception("invalid line in config: " + line);
+                    }
+                String key = line.substring(0, eqIndex).trim();
+                String value= line.substring(eqIndex + 1).trim();
+                map.put(key, value);
+            }
+        } catch (IOException e) {
+            throw new Exception("could not read file " + filePath + ": " + e.getMessage());
+        }
+
         return config;
     }
 
