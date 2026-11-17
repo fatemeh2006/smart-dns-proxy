@@ -1,5 +1,7 @@
+import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Scanner;
 
 public class DomainManager {
     private final List<String> adList = new ArrayList<>();
@@ -8,6 +10,41 @@ public class DomainManager {
 
     public void loadLists(String adListFile, String sanctionListFile) throws Exception {
 
+        loadSingleList(adListFile, this.adList);
+        loadSingleList(sanctionListFile, this.sanctionList);
+    }
+
+
+    private void loadSingleList(String filePath, List<String> targetList) throws Exception {
+        File file = new File(filePath);
+
+
+        if (!file.exists()) {
+            throw new Exception("List file not found: " + filePath);
+        }
+
+        try (Scanner scanner = new Scanner(file)) {
+            while (scanner.hasNextLine()) {
+
+                String line = scanner.nextLine().trim();
+
+
+                if (line.isEmpty() || line.startsWith("#")) {
+                    continue;
+                }
+
+
+                if (!isValidDomain(line)) {
+
+                    System.out.println("Warning: bad line in " + filePath + ": " + line);
+                    continue;
+                }
+
+
+                String normalizedEntry = normalize(line);
+                targetList.add(normalizedEntry);
+            }
+        }
     }
 
 
