@@ -72,7 +72,23 @@ public class DomainManager {
 
 
     public DnsResponse checkLists(String normalizedDomain, Config config) {
+        DnsResponse dnsResponse=null;
 
-        return null;
+        for (String entry : adList) {
+            if (normalizedDomain.equals(entry) || normalizedDomain.endsWith("." + entry)) {
+                dnsResponse=new DnsResponse(normalizedDomain, "AD_BLOCK", "OK", config.getSinkholeIp(), config.getLocalTtl());
+                return dnsResponse;
+            }
+        }
+
+
+        for (String entry : sanctionList) {
+            if (normalizedDomain.equals(entry) || normalizedDomain.endsWith("." + entry)) {
+                dnsResponse= new DnsResponse(normalizedDomain, "SANCTION", "OK", config.getProxyIp(), config.getLocalTtl());
+                return dnsResponse;
+            }
+        }
+
+        return dnsResponse;
     }
 }
