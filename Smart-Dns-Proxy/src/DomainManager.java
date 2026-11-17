@@ -13,7 +13,13 @@ public class DomainManager {
 
     public boolean isValidDomain(String rawInput) {
 
-        return true;
+        if (rawInput == null || rawInput.isEmpty()) {
+            return false;
+        }
+
+        String regex = "^[A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)*\\.?$";
+
+        return rawInput.matches(regex);
     }
 
 
