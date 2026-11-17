@@ -25,7 +25,12 @@ public class DomainManager {
 
     public String normalize(String domain) {
 
-        return domain.toLowerCase();
+        String normalized = domain.toLowerCase();
+        if (normalized.endsWith(".")) {
+            normalized = normalized.substring(0, normalized.length() - 1);
+        }
+
+        return normalized;
     }
 
 
