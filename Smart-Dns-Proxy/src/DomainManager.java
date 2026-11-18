@@ -9,7 +9,6 @@ public class DomainManager {
 
 
     public void loadLists(String adListFile, String sanctionListFile) throws Exception {
-
         loadSingleList(adListFile, this.adList);
         loadSingleList(sanctionListFile, this.sanctionList);
     }
@@ -50,9 +49,6 @@ public class DomainManager {
 
     public boolean isValidDomain(String rawInput) {
 
-        if (rawInput == null || rawInput.isEmpty()) {
-            return false;
-        }
 
         String regex = "^[A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)*\\.?$";
 
@@ -72,7 +68,7 @@ public class DomainManager {
 
 
     public DnsResponse checkLists(String normalizedDomain, Config config) {
-        DnsResponse dnsResponse=null;
+        DnsResponse dnsResponse;
 
         for (String entry : adList) {
             if (normalizedDomain.equals(entry) || normalizedDomain.endsWith("." + entry)) {
@@ -89,6 +85,6 @@ public class DomainManager {
             }
         }
 
-        return dnsResponse;
+        return null;
     }
 }
