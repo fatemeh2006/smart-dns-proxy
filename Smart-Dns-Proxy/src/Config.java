@@ -5,13 +5,13 @@ import java.io.IOException;
 public class Config {
     private String upstreamIp;
     private int upstreamPort;
-    private int upstreamTimeoutSec ; 
+    private int upstreamTimeoutSec = 2; 
     private String sinkholeIp;
     private String proxyIp;
-    private int localTtl ;         
+    private int localTtl = 60;         
     private String adListFile;
     private String sanctionListFile;
-    private boolean cacheEnabled ; 
+    private boolean cacheEnabled = true; 
 
     public String getUpstreamIp() {
         return upstreamIp;
