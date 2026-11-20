@@ -5,6 +5,7 @@ public class DnsProxyApp {
     public static void main(String[] args) {
         Config config;
         DomainManager domainManager = new DomainManager();
+        StatsManager statsManager = new StatsManager();
 
 
 
@@ -33,6 +34,11 @@ public class DnsProxyApp {
             if (input.equalsIgnoreCase("exit")) {
                 System.out.println("Bye.");
                 break;
+            }
+
+            if (input.equalsIgnoreCase("stats")) {
+                System.out.println(statsManager);
+                continue;
             }
 
 
