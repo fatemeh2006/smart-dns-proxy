@@ -59,7 +59,7 @@ public class DomainManager {
     public boolean isValidDomain(String rawInput) {
 
 
-        String regex = "^[A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)*\\.?$";
+        String regex = "^[A-Za-z0-9-]+(\\.[A-Za-z0-9-]+)+\\.?$";
 
         return rawInput.matches(regex);
     }
