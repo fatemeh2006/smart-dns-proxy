@@ -43,11 +43,15 @@ public class DnsProxyApp {
 
 
             if (input.isEmpty()) {
-                System.out.println(new DnsResponse("(empty)", "NONE", "INVALID_INPUT", "-", "-"));
+                DnsResponse invalidResponse = new DnsResponse("(empty)", "NONE", "INVALID_INPUT", "-", "-");
+                statsManager.record(invalidResponse);
+                System.out.println(invalidResponse);
                 continue;
             }
             if (!domainManager.isValidDomain(input)) {
-                System.out.println(new DnsResponse(input, "NONE", "INVALID_INPUT", "-", "-"));
+                DnsResponse invalidResponse = new DnsResponse(input, "NONE", "INVALID_INPUT", "-", "-");
+                statsManager.record(invalidResponse);
+                System.out.println(invalidResponse);
                 continue;
             }
 
@@ -57,6 +61,7 @@ public class DnsProxyApp {
 
             DnsResponse listResponse = domainManager.checkLists(normalizedDomain, config);
             if (listResponse != null) {
+                statsManager.record(listResponse);
                 System.out.println(listResponse);
                 continue;
             }
@@ -65,6 +70,7 @@ public class DnsProxyApp {
             if (config.isCacheEnabled()) {
                 DnsResponse cachedResponse = cacheManager.get(normalizedDomain);
                 if (cachedResponse != null) {
+                    statsManager.record(cachedResponse);
                     System.out.println(cachedResponse);
                     continue;
                 }
@@ -84,6 +90,7 @@ public class DnsProxyApp {
                 }
             }
 
+            statsManager.record(upstreamResponse);
             System.out.println(upstreamResponse);
         }
 
