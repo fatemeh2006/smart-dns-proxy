@@ -10,7 +10,7 @@ public class DnsProxyApp {
 
         try {
 
-            config = Config.loadFromFile("smart-dns-proxy/Smart-Dns-Proxy/config.txt");
+            config = Config.loadFromFile("config.txt");
             domainManager.loadLists(config.getAdListFile(), config.getSanctionListFile());
         } catch (Exception e) {
             System.out.println("Config error: " + e.getMessage());

@@ -19,10 +19,6 @@ public class StatsManager {
             return;
         }
 
-        if (response.getSource() == null) {
-            errors++;
-            return;
-        }
 
         switch (response.getSource()) {
             case "AD_BLOCK":

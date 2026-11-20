@@ -5,14 +5,14 @@ import java.io.IOException;
 public class Config {
     private String upstreamIp;
     private int upstreamPort;
-    private int upstreamTimeoutSec = 2;
+    private int upstreamTimeoutSec;
     private String sinkholeIp;
     private String proxyIp;
-    private int localTtl = 60;
+    private int localTtl;
     private String adListFile;
     private String sanctionListFile;
-    private boolean cacheEnabled = true;
-    private int maxCacheEntries = 100;
+    private boolean cacheEnabled ;
+    private int maxCacheEntries ;
 
     public String getUpstreamIp() {
         return upstreamIp;
@@ -146,7 +146,7 @@ public class Config {
                         break;
                     case "max_cache_entries":
                         config.maxCacheEntries = parseInt(value, key);
-                        break;                    //تغییر امتیازی
+                        break;
                     default:
 
                         break;
