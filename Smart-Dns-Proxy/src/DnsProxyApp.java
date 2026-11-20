@@ -7,7 +7,9 @@ public class DnsProxyApp {
         DomainManager domainManager = new DomainManager();
         StatsManager statsManager = new StatsManager();
         Logger logger = new Logger();
+
         try {
+
             config = Config.loadFromFile("smart-dns-proxy/Smart-Dns-Proxy/config.txt");
             domainManager.loadLists(config.getAdListFile(), config.getSanctionListFile());
         } catch (Exception e) {
@@ -15,7 +17,8 @@ public class DnsProxyApp {
             return;
         }
 
-        CacheManager cacheManager = new CacheManager(config.isCacheEnabled(), Integer.MAX_VALUE);
+
+        CacheManager cacheManager = new CacheManager(config.isCacheEnabled(), config.getMaxCacheEntries());
         UpstreamClient upstreamClient = new UpstreamClient();
 
         System.out.println("DNS Proxy ready.");
@@ -49,6 +52,12 @@ public class DnsProxyApp {
             }
 
 
+            if (input.equalsIgnoreCase("cache")) {
+                cacheManager.displayCache();
+                System.out.println();
+                continue;
+            }
+
             if (input.isEmpty()) {
                 DnsResponse invalidResponse = new DnsResponse("(empty)", "NONE", "INVALID_INPUT", "-", "-");
                 statsManager.record(invalidResponse);
@@ -56,6 +65,7 @@ public class DnsProxyApp {
                 System.out.println(invalidResponse);
                 continue;
             }
+
             if (!domainManager.isValidDomain(input)) {
                 DnsResponse invalidResponse = new DnsResponse(input, "NONE", "INVALID_INPUT", "-", "-");
                 statsManager.record(invalidResponse);
@@ -64,9 +74,7 @@ public class DnsProxyApp {
                 continue;
             }
 
-
             String normalizedDomain = domainManager.normalize(input);
-
 
             DnsResponse listResponse = domainManager.checkLists(normalizedDomain, config);
             if (listResponse != null) {
@@ -75,7 +83,6 @@ public class DnsProxyApp {
                 System.out.println(listResponse);
                 continue;
             }
-
 
             if (config.isCacheEnabled()) {
                 DnsResponse cachedResponse = cacheManager.get(normalizedDomain);
@@ -87,9 +94,7 @@ public class DnsProxyApp {
                 }
             }
 
-
             DnsResponse upstreamResponse = upstreamClient.query(normalizedDomain, config);
-
 
             if (config.isCacheEnabled() && "OK".equals(upstreamResponse.getStatus())) {
                 try {
@@ -100,14 +105,12 @@ public class DnsProxyApp {
                 } catch (NumberFormatException ignored) {
                 }
             }
-            logger.log(upstreamResponse);
 
+            logger.log(upstreamResponse);
             statsManager.record(upstreamResponse);
             System.out.println(upstreamResponse);
         }
 
-
+        scanner.close();
     }
-
-
 }
