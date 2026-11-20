@@ -27,7 +27,7 @@ public class DnsProxyApp {
             if (input.equalsIgnoreCase("exit"))
                 break;
 
-            // [Sahar-Modification]: نمایش محتویات کش با دستور "cache"
+            //  نمایش محتویات کش با دستور "cache"
             if (input.equalsIgnoreCase("cache")) {
                 cacheManager.displayCache();
                 continue;

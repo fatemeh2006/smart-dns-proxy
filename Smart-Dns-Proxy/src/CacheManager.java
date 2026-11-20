@@ -1,7 +1,6 @@
 import java.util.HashMap;
 import java.util.Map;
-import java.util.LinkedList; // [Sahar-Modification]
-
+import java.util.LinkedList;
 public class CacheManager {
     private static class CacheEntry {
         private String ip;
@@ -41,7 +40,7 @@ public class CacheManager {
             return new DnsResponse(normalizedDomain, "CACHE", "OK", cacheEntry.getIp(), remainingTtl);
         } else {
             cache.remove(normalizedDomain);
-            order.remove(normalizedDomain); // [Sahar-Modification]
+            order.remove(normalizedDomain); 
             return null;
         }
     }

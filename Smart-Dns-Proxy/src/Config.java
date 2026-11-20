@@ -12,7 +12,7 @@ public class Config {
     private String adListFile;
     private String sanctionListFile;
     private boolean cacheEnabled = true;
-    private int maxCacheEntries = 100;
+    private int maxCacheEntries = 100;//تغییر امتیازی
 
     public String getUpstreamIp() {
         return upstreamIp;
@@ -86,7 +86,7 @@ public class Config {
         this.cacheEnabled = cacheEnabled;
     }
 
-    public int getMaxCacheEntries() {
+    public int getMaxCacheEntries() {          //تغییر امتیازی
         return maxCacheEntries;
     }
 
@@ -146,7 +146,7 @@ public class Config {
                         break;
                     case "max_cache_entries":
                         config.maxCacheEntries = parseInt(value, key);
-                        break;
+                        break;                    //تغییر امتیازی
                     default:
 
                         break;
