@@ -6,8 +6,6 @@ public class DnsProxyApp {
         Config config;
         DomainManager domainManager = new DomainManager();
 
-
-
         try {
             config = Config.loadFromFile("config.txt");
             domainManager.loadLists(config.getAdListFile(), config.getSanctionListFile());
@@ -16,45 +14,39 @@ public class DnsProxyApp {
             return;
         }
 
-        CacheManager cacheManager = new CacheManager();
+        CacheManager cacheManager = new CacheManager(config.isCacheEnabled(), config.getMaxCacheEntries());
         UpstreamClient upstreamClient = new UpstreamClient();
-
 
         System.out.println("DNS Proxy ready.");
         Scanner scanner = new Scanner(System.in);
 
         while (true) {
             System.out.print("Enter domain (or exit): ");
-            if (!scanner.hasNextLine()) {
-                break;
-            }
             String input = scanner.nextLine().trim();
 
-            if (input.equalsIgnoreCase("exit")) {
-                System.out.println("Bye.");
+            if (input.equalsIgnoreCase("exit"))
                 break;
+
+            // [Sahar-Modification]: نمایش محتویات کش با دستور "cache"
+            if (input.equalsIgnoreCase("cache")) {
+                cacheManager.displayCache();
+                continue;
             }
 
-
             if (input.isEmpty()) {
-                System.out.println(new DnsResponse("(empty)", "NONE", "INVALID_INPUT", "-", "-"));
                 continue;
             }
             if (!domainManager.isValidDomain(input)) {
-                System.out.println(new DnsResponse(input, "NONE", "INVALID_INPUT", "-", "-"));
                 continue;
             }
 
-
             String normalizedDomain = domainManager.normalize(input);
-
 
             DnsResponse listResponse = domainManager.checkLists(normalizedDomain, config);
             if (listResponse != null) {
                 System.out.println(listResponse);
                 continue;
             }
-
 
             if (config.isCacheEnabled()) {
                 DnsResponse cachedResponse = cacheManager.get(normalizedDomain);
@@ -64,9 +56,7 @@ public class DnsProxyApp {
                 }
             }
 
-
             DnsResponse upstreamResponse = upstreamClient.query(normalizedDomain, config);
-
 
             if (config.isCacheEnabled() && "OK".equals(upstreamResponse.getStatus())) {
                 try {
@@ -81,8 +71,6 @@ public class DnsProxyApp {
             System.out.println(upstreamResponse);
         }
 
-
     }
-
 
 }
