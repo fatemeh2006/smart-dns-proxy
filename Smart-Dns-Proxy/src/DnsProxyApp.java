@@ -5,16 +5,17 @@ public class DnsProxyApp {
     public static void main(String[] args) {
         Config config;
         DomainManager domainManager = new DomainManager();
+        CacheManager cacheManager;
 
         try {
             config = Config.loadFromFile("config.txt");
             domainManager.loadLists(config.getAdListFile(), config.getSanctionListFile());
+            cacheManager = new CacheManager(config.isCacheEnabled(), config.getMaxCacheEntries());
         } catch (Exception e) {
             System.out.println("Config error: " + e.getMessage());
             return;
         }
 
-        CacheManager cacheManager = new CacheManager(config.isCacheEnabled(), config.getMaxCacheEntries());
         UpstreamClient upstreamClient = new UpstreamClient();
 
         System.out.println("DNS Proxy ready.");
@@ -22,55 +23,59 @@ public class DnsProxyApp {
 
         while (true) {
             System.out.print("Enter domain (or exit): ");
+            if (!scanner.hasNextLine()) break;
+            
             String input = scanner.nextLine().trim();
 
-            if (input.equalsIgnoreCase("exit"))
+            if (input.equalsIgnoreCase("exit")) {
+                System.out.println("Bye.");
                 break;
+            }
 
-            //  نمایش محتویات کش با دستور "cache"
             if (input.equalsIgnoreCase("cache")) {
                 cacheManager.displayCache();
+                System.out.println();
                 continue;
             }
+
+            DnsResponse response = null;
 
             if (input.isEmpty()) {
-                continue;
-            }
-            if (!domainManager.isValidDomain(input)) {
-                continue;
-            }
+                response = new DnsResponse("(empty)", "NONE", "INVALID_INPUT", "-", "-");
+            } 
+            else if (!domainManager.isValidDomain(input)) {
+                response = new DnsResponse(input, "NONE", "INVALID_INPUT", "-", "-");
+            } 
+            else {
+                String normalizedDomain = domainManager.normalize(input);
 
-            String normalizedDomain = domainManager.normalize(input);
-
-            DnsResponse listResponse = domainManager.checkLists(normalizedDomain, config);
-            if (listResponse != null) {
-                System.out.println(listResponse);
-                continue;
-            }
-
-            if (config.isCacheEnabled()) {
-                DnsResponse cachedResponse = cacheManager.get(normalizedDomain);
-                if (cachedResponse != null) {
-                    System.out.println(cachedResponse);
-                    continue;
-                }
-            }
-
-            DnsResponse upstreamResponse = upstreamClient.query(normalizedDomain, config);
-
-            if (config.isCacheEnabled() && "OK".equals(upstreamResponse.getStatus())) {
-                try {
-                    int ttl = Integer.parseInt(upstreamResponse.getTtl());
-                    if (ttl > 0) {
-                        cacheManager.put(normalizedDomain, upstreamResponse.getIp(), ttl);
+               
+                response = cacheManager.get(normalizedDomain);
+                
+                if (response == null) {
+                   
+                    response = domainManager.checkLists(normalizedDomain, config);
+                    
+                    if (response == null) {
+                       
+                        response = upstreamClient.query(normalizedDomain, config);
+                        
+                        
+                        if (response != null && "RESOLVED".equals(response.getStatus())) {
+                            try {
+                                int ttl = Integer.parseInt(response.getTtl());
+                                cacheManager.put(normalizedDomain, response.getIp(), ttl);
+                            } catch (NumberFormatException ignored) {}
+                        }
                     }
-                } catch (NumberFormatException ignored) {
                 }
             }
 
-            System.out.println(upstreamResponse);
+            if (response != null) {
+                System.out.print(response);
+                System.out.println();
+            }
         }
-
+        scanner.close();
     }
-
 }
