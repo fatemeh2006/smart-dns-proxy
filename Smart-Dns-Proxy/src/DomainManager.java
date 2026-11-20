@@ -46,6 +46,15 @@ public class DomainManager {
         }
     }
 
+    public void reloadLists(String adListPath, String sanctionListPath) throws Exception {
+        this.adList.clear();
+        this.sanctionList.clear();
+
+        loadSingleList(adListPath, this.adList);
+        loadSingleList(sanctionListPath, this.sanctionList);
+
+    }
+
 
     public boolean isValidDomain(String rawInput) {
 
