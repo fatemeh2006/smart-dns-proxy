@@ -5,30 +5,27 @@ public class DnsProxyApp {
     public static void main(String[] args) {
         Config config;
         DomainManager domainManager = new DomainManager();
-        StatsManager statsManager = new StatsManager();
-
-
+        StatsManager statsManager = new StatsManager(); // از شاخه دیگر
+        CacheManager cacheManager; // از شاخه شما
 
         try {
             config = Config.loadFromFile("config.txt");
             domainManager.loadLists(config.getAdListFile(), config.getSanctionListFile());
+            cacheManager = new CacheManager(config.isCacheEnabled(), config.getMaxCacheEntries());
         } catch (Exception e) {
             System.out.println("Config error: " + e.getMessage());
             return;
         }
 
-        CacheManager cacheManager = new CacheManager(config.isCacheEnabled());
         UpstreamClient upstreamClient = new UpstreamClient();
-
 
         System.out.println("DNS Proxy ready.");
         Scanner scanner = new Scanner(System.in);
 
         while (true) {
             System.out.print("Enter domain (or exit): ");
-            if (!scanner.hasNextLine()) {
-                break;
-            }
+            if (!scanner.hasNextLine()) break;
+            
             String input = scanner.nextLine().trim();
 
             if (input.equalsIgnoreCase("exit")) {
@@ -36,6 +33,7 @@ public class DnsProxyApp {
                 break;
             }
 
+            // دستورات مدیریتی
             if (input.equalsIgnoreCase("stats")) {
                 System.out.println(statsManager);
                 continue;
@@ -51,61 +49,52 @@ public class DnsProxyApp {
                 continue;
             }
 
+            if (input.equalsIgnoreCase("cache")) {
+                cacheManager.displayCache();
+                System.out.println();
+                continue;
+            }
+
+            // منطق پردازش دامنه
+            DnsResponse response = null;
 
             if (input.isEmpty()) {
-                DnsResponse invalidResponse = new DnsResponse("(empty)", "NONE", "INVALID_INPUT", "-", "-");
-                statsManager.record(invalidResponse);
-                System.out.println(invalidResponse);
-                continue;
-            }
-            if (!domainManager.isValidDomain(input)) {
-                DnsResponse invalidResponse = new DnsResponse(input, "NONE", "INVALID_INPUT", "-", "-");
-                statsManager.record(invalidResponse);
-                System.out.println(invalidResponse);
-                continue;
-            }
+                response = new DnsResponse("(empty)", "NONE", "INVALID_INPUT", "-", "-");
+            } else if (!domainManager.isValidDomain(input)) {
+                response = new DnsResponse(input, "NONE", "INVALID_INPUT", "-", "-");
+            } else {
+                String normalizedDomain = domainManager.normalize(input);
 
-
-            String normalizedDomain = domainManager.normalize(input);
-
-
-            DnsResponse listResponse = domainManager.checkLists(normalizedDomain, config);
-            if (listResponse != null) {
-                statsManager.record(listResponse);
-                System.out.println(listResponse);
-                continue;
-            }
-
-
-            if (config.isCacheEnabled()) {
-                DnsResponse cachedResponse = cacheManager.get(normalizedDomain);
-                if (cachedResponse != null) {
-                    statsManager.record(cachedResponse);
-                    System.out.println(cachedResponse);
-                    continue;
+                // ۱. چک کردن کش
+                response = cacheManager.get(normalizedDomain);
+                
+                // ۲. چک کردن لیست‌ها (اگر در کش نبود)
+                if (response == null) {
+                    response = domainManager.checkLists(normalizedDomain, config);
                 }
-            }
 
-
-            DnsResponse upstreamResponse = upstreamClient.query(normalizedDomain, config);
-
-
-            if (config.isCacheEnabled() && "OK".equals(upstreamResponse.getStatus())) {
-                try {
-                    int ttl = Integer.parseInt(upstreamResponse.getTtl());
-                    if (ttl > 0) {
-                        cacheManager.put(normalizedDomain, upstreamResponse.getIp(), ttl);
+                // ۳. کوئری گرفتن از آپ‌استریم (اگر نه در کش بود و نه در لیست‌ها)
+                if (response == null) {
+                    response = upstreamClient.query(normalizedDomain, config);
+                    
+                    // ذخیره در کش در صورت موفقیت
+                    if (response != null && "RESOLVED".equals(response.getStatus())) {
+                        try {
+                            int ttl = Integer.parseInt(response.getTtl());
+                            if (ttl > 0) {
+                                cacheManager.put(normalizedDomain, response.getIp(), ttl);
+                            }
+                        } catch (NumberFormatException ignored) {}
                     }
-                } catch (NumberFormatException ignored) {
                 }
             }
 
-            statsManager.record(upstreamResponse);
-            System.out.println(upstreamResponse);
+            // ثبت آمار و نمایش پاسخ
+            if (response != null) {
+                statsManager.record(response);
+                System.out.println(response);
+            }
         }
-
-
+        scanner.close();
     }
-
-
 }

@@ -5,13 +5,14 @@ import java.io.IOException;
 public class Config {
     private String upstreamIp;
     private int upstreamPort;
-    private int upstreamTimeoutSec = 2; 
+    private int upstreamTimeoutSec = 2;
     private String sinkholeIp;
     private String proxyIp;
-    private int localTtl = 60;         
+    private int localTtl = 60;
     private String adListFile;
     private String sanctionListFile;
-    private boolean cacheEnabled = true; 
+    private boolean cacheEnabled = true;
+    private int maxCacheEntries = 100;
 
     public String getUpstreamIp() {
         return upstreamIp;
@@ -85,24 +86,25 @@ public class Config {
         this.cacheEnabled = cacheEnabled;
     }
 
-    
+    public int getMaxCacheEntries() {         
+        return maxCacheEntries;
+    }
+
     public static Config loadFromFile(String filePath) throws Exception {
 
         Config config = new Config();
 
         try (BufferedReader reader = new BufferedReader(new FileReader(filePath))) {
-            
+
             String line;
-            
+
             while ((line = reader.readLine()) != null) {
                 line = line.trim();
-                
-               
+
                 if (line.isEmpty() || line.startsWith("#")) {
                     continue;
                 }
 
-                
                 int eqIndex = line.indexOf('=');
                 if (eqIndex == -1) {
                     throw new Exception("invalid line in config: " + line);
@@ -111,7 +113,6 @@ public class Config {
                 String key = line.substring(0, eqIndex).trim();
                 String value = line.substring(eqIndex + 1).trim();
 
-               
                 switch (key) {
                     case "upstream_ip":
                         validateIpv4(value, key);
@@ -143,8 +144,11 @@ public class Config {
                     case "cache_enabled":
                         config.cacheEnabled = parseBoolean(value, key);
                         break;
+                    case "max_cache_entries":
+                        config.maxCacheEntries = parseInt(value, key);
+                        break;                    //تغییر امتیازی
                     default:
-                       
+
                         break;
                 }
             }
@@ -152,22 +156,24 @@ public class Config {
             throw new Exception("could not read file " + filePath);
         }
 
-       
-        if (config.upstreamIp == null) throw new Exception("missing required key: upstream_ip");
-        if (config.upstreamPort == 0)  throw new Exception("missing required key: upstream_port");
-        if (config.sinkholeIp == null)   throw new Exception("missing required key: sinkhole_ip");
-        if (config.proxyIp == null)      throw new Exception("missing required key: proxy_ip");
-        if (config.adListFile == null)   throw new Exception("missing required key: ad_list_file");
-        if (config.sanctionListFile == null) throw new Exception("missing required key: sanction_list_file");
+        if (config.upstreamIp == null)
+            throw new Exception("missing required key: upstream_ip");
+        if (config.upstreamPort == 0)
+            throw new Exception("missing required key: upstream_port");
+        if (config.sinkholeIp == null)
+            throw new Exception("missing required key: sinkhole_ip");
+        if (config.proxyIp == null)
+            throw new Exception("missing required key: proxy_ip");
+        if (config.adListFile == null)
+            throw new Exception("missing required key: ad_list_file");
+        if (config.sanctionListFile == null)
+            throw new Exception("missing required key: sanction_list_file");
 
         return config;
     }
 
-   
-
     private static int parseInt(String val, String keyName) throws Exception {
-       
-       
+
         try {
             return Integer.parseInt(val);
         } catch (NumberFormatException e) {
@@ -175,25 +181,21 @@ public class Config {
         }
     }
 
-
-
     private static boolean parseBoolean(String val, String keyName) throws Exception {
-        if ("true".equalsIgnoreCase(val)) return true;
-        if ("false".equalsIgnoreCase(val)) return false;
+        if ("true".equalsIgnoreCase(val))
+            return true;
+        if ("false".equalsIgnoreCase(val))
+            return false;
         throw new Exception("invalid boolean for " + keyName + ": " + val);
     }
 
-
-
     private static void validateIpv4(String ip, String keyName) throws Exception {
         String[] parts = ip.split("\\.");
-        
-        
+
         if (parts.length != 4) {
             throw new Exception("invalid IPv4 address for " + keyName + ": " + ip);
         }
-        
-        
+
         for (String p : parts) {
             try {
                 int octet = Integer.parseInt(p);
@@ -206,7 +208,4 @@ public class Config {
         }
     }
 
-
 }
-
-
