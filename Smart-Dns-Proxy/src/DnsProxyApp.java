@@ -41,6 +41,16 @@ public class DnsProxyApp {
                 continue;
             }
 
+            if (input.equalsIgnoreCase("reload")) {
+                try {
+                    domainManager.reloadLists(config.getAdListFile(), config.getSanctionListFile());
+                    System.out.println("Lists reloaded.");
+                } catch (Exception e) {
+                    System.out.println("Reload error: " + e.getMessage());
+                }
+                continue;
+            }
+
 
             if (input.isEmpty()) {
                 DnsResponse invalidResponse = new DnsResponse("(empty)", "NONE", "INVALID_INPUT", "-", "-");
